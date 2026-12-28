@@ -1,1 +1,24 @@
-
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vixen packages</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:auto;padding:1rem}input{width:100%;font:inherit;padding:.5rem;box-sizing:border-box}</style>
+<h1>Vixen packages</h1>
+<input id="q" placeholder="Search" aria-label="Search">
+<div id="list"></div>
+<script>
+const list = document.getElementById("list"), q = document.getElementById("q");
+let pkgs = [];
+function el(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
+function draw() {
+  const w = q.value.toLowerCase();
+  list.replaceChildren();
+  for (const p of pkgs.filter(p => (p.name + " " + p.description).toLowerCase().includes(w))) {
+    const a = el("a", "source");
+    a.href = "https://github.com/" + p.repo + "/tree/" + p.commit;
+    list.append(el("h2", p.name), el("p", p.description), el("code", "vixen vixpkg.vix add " + p.name), el("br", ""), a);
+  }
+}
+q.oninput = draw;
+fetch("index.json").then(r => r.json()).then(d => { pkgs = d.packages; draw(); });
+</script>
