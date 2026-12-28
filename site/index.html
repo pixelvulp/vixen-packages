@@ -20,5 +20,5 @@ function draw() {
   }
 }
 q.oninput = draw;
-fetch("index.json").then(r => r.json()).then(d => { pkgs = d.packages; draw(); });
+fetch("https://pixelvulp.github.io/vixen-packages/index.json").then(r => r.json()).then(d => { pkgs = d.packages; draw(); });
 </script>
