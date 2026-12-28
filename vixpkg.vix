@@ -1,0 +1,39 @@
+# usage: vixen vixpkg.vix search [word] | add <name>
+# set VIXEN_HOME to your clone of pixelvulp/vixen
+import "./vixen/vulpix.vix" as vulpix
+import "./lib.vix" as lib
+
+let URL = "https://pixelvulp.github.io/vixen-packages/index.json"
+
+fn die(msg) {
+    eprint("vixpkg: " + msg)
+    exit(1)
+}
+
+if len(args) == 0 or not (args[0] == "search" or args[0] == "add") { die("usage: search [word] | add <name>") }
+let r = run("curl -fsSL " + URL)
+if not r.ok { die("cannot download the index: " + r.err) }
+let pkgs = vulpix.json_parse(r.out).packages
+
+if args[0] == "search" {
+    let word = ""
+    if len(args) > 1 { word = lower(args[1]) }
+    for p in pkgs {
+        if find(lower(p.name + " " + p.description), word) >= 0 { print(p.name + " - " + p.description) }
+    }
+    exit(0)
+}
+
+if len(args) < 2 { die("add needs a package name") }
+for p in pkgs {
+    if p.name == args[1] {
+        if lib.problem(p, p.name + ".json") != "" { die("that index entry is unsafe, refusing") }
+        print("Code from https://github.com/" + p.repo + "/tree/" + p.commit)
+        if lower(input("Read it first. Install? [y/N] ")) != "y" { exit(1) }
+        let home = env("VIXEN_HOME")
+        if home == nil or home == "" { die("set VIXEN_HOME first") }
+        let q = "'" + replace(home + "/vulpix.vix", "'", "'\\''") + "'"
+        exit(exec("vixen " + q + " add " + p.repo + "@" + p.commit + " as " + p.name))
+    }
+}
+die("no package called " + args[1])

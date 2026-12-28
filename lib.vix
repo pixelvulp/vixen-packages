@@ -1,0 +1,30 @@
+import "./vixen/vulpix.vix" as vulpix
+
+let LOWER = "abcdefghijklmnopqrstuvwxyz0123456789"
+
+fn only(s, allowed) {
+    if type(s) != "str" or len(s) == 0 { return false }
+    for c in s {
+        if find(allowed, c) < 0 { return false }
+    }
+    return true
+}
+
+# returns "" if ok, otherwise what is wrong
+fn problem(p, file) {
+    for k in ["name", "repo", "commit", "entry", "description"] {
+        if not has(p, k) or type(p[k]) != "str" { return "missing " + k }
+    }
+    if not only(p.name, LOWER + "-") or starts(p.name, "-") { return "bad name" }
+    if file != p.name + ".json" { return "file must be called " + p.name + ".json" }
+    let safe = LOWER + "ABCDEFGHIJKLMNOPQRSTUVWXYZ-_."
+    let parts = split(p.repo, "/")
+    if len(parts) != 2 { return "repo must be owner/repo" }
+    for x in parts {
+        if not only(x, safe) or starts(x, "-") or starts(x, ".") { return "bad repo" }
+    }
+    if len(p.commit) != 40 or not only(p.commit, "0123456789abcdef") { return "commit must be a full 40-character hash" }
+    if not only(p.entry, safe + "/") or starts(p.entry, "/") or find(p.entry, "..") >= 0 { return "bad entry path" }
+    if len(p.description) > 200 { return "description too long" }
+    return ""
+}

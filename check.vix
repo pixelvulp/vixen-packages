@@ -1,0 +1,32 @@
+# validates every entry, then writes site/index.json
+import "./lib.vix" as lib
+
+fn die(msg) {
+    eprint("check: " + msg)
+    exit(1)
+}
+
+fn rm_dir() {
+    run("rm -rf .tmp")
+}
+
+let pkgs = []
+for file in sort(ls("packages")) {
+    let p = lib.vulpix.json_parse(read("packages/" + file))
+    let bad = lib.problem(p, file)
+    if bad != "" { die(file + ": " + bad) }
+
+    # safe to put in a command: every value was checked above
+    rm_dir()
+    let r = run("git clone -q https://github.com/" + p.repo + " .tmp && git -C .tmp checkout -q " + p.commit)
+    if not r.ok { die(file + ": cannot fetch that commit: " + r.err) }
+    if not is_file(".tmp/" + p.entry) { die(file + ": entry file not found") }
+    if is_file(".tmp/vulpix.json") {
+        let m = lib.vulpix.json_parse(read(".tmp/vulpix.json"))
+        if has(m, "deps") and len(keys(m.deps)) > 0 { die(file + ": dependencies are not allowed yet") }
+    }
+    push(pkgs, p)
+}
+rm_dir()
+write_file("site/index.json", lib.vulpix.json_dump_pretty({packages: pkgs}, ""))
+print("check: {len(pkgs)} package(s) ok")
