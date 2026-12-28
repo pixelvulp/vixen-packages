@@ -6,8 +6,8 @@ Add `packages/<name>.json` (copy `foxfetch.json`) and open a pull request.
 Updates are a new pull request with a new commit hash.
 
 ## Install a package
-Clone this repo, clone pixelvulp/vixen inside it, set `VIXEN_HOME` to that folder, then
-`vixen vixpkg.vix search` or `vixen vixpkg.vix add <name>`.
+With [Skulk](https://github.com/pixelvulp/Skulk) installed:
+`skulk pkg search` or `skulk pkg get <name>`.
 
 ## Maintainer
 Settings > Pages > Source: GitHub Actions. Read the code at the pinned commit before merging.

@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: git clone --depth 1 https://github.com/pixelvulp/vixen && make -C vixen
-      - run: ./vixen/vixen --native check.vix
+      - run: git clone --depth 1 https://github.com/pixelvulp/vixen ../Vixen && make -C ../Vixen
+      - run: ../Vixen/vixen --native check.vix
       - if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3
         with: { path: site }

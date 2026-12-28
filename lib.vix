@@ -1,4 +1,4 @@
-import "./vixen/vulpix.vix" as vulpix
+import "../Vixen/vulpix.vix" as vulpix
 
 let LOWER = "abcdefghijklmnopqrstuvwxyz0123456789"
 

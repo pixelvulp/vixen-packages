@@ -16,7 +16,7 @@ function draw() {
   for (const p of pkgs.filter(p => (p.name + " " + p.description).toLowerCase().includes(w))) {
     const a = el("a", "source");
     a.href = "https://github.com/" + p.repo + "/tree/" + p.commit;
-    list.append(el("h2", p.name), el("p", p.description), el("code", "vixen vixpkg.vix add " + p.name), el("br", ""), a);
+    list.append(el("h2", p.name), el("p", p.description), el("code", "skulk pkg get " + p.name), el("br", ""), a);
   }
 }
 q.oninput = draw;
